@@ -39,15 +39,33 @@ for (const button of questions) {
     }
   };
 }
-document.querySelector("form")?.addEventListener("submit", (event) => {
+document.querySelector("form")?.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const fields = new FormData(event.currentTarget);
-  if (fields.get("website")) return;
-  fields.delete("website");
-  const body = Array.from(fields, ([key, value]) => key + ": " + value).join(
-    "\n",
-  );
-  location.href =
-    "mailto:jacob.monge@yonderphoenix.com?subject=Project%20inquiry&body=" +
-    encodeURIComponent(body);
+  const form = event.currentTarget;
+  const submit = form.querySelector('[type="submit"]');
+  const status = form.querySelector("[data-form-status]");
+  const fields = new FormData(form);
+
+  submit.disabled = true;
+  submit.textContent = "Sending...";
+  status.textContent = "";
+
+  try {
+    const response = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.fromEntries(fields)),
+    });
+    const result = await response.json();
+
+    if (!response.ok) throw new Error(result.error || "Message could not be sent.");
+
+    form.reset();
+    status.textContent = "Your message was sent. We’ll be in touch soon.";
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "Send message";
+  }
 });
