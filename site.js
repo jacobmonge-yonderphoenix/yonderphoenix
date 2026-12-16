@@ -39,11 +39,6 @@ for (const button of questions) {
     }
   };
 }
-document
-  .querySelector("#lovable-badge-close")
-  ?.addEventListener("click", () =>
-    document.querySelector("#lovable-badge").remove(),
-  );
 document.querySelector("form")?.addEventListener("submit", (event) => {
   event.preventDefault();
   const fields = new FormData(event.currentTarget);
